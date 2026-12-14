@@ -24,7 +24,7 @@ This repository packages one lihi plugin for Codex and one for Claude Code. Each
 Production endpoint: `https://app.lihi.io/mcp/v1/tools`.
 Develop endpoint: `https://app.lihidev.com/mcp/v1/tools`.
 
-Checked-in runtime files must remain production-only. Develop identities and endpoints may appear in packaging code, CI, tests, and generated artifacts. The server advertises minimum plugin version `0.3.2` through `tools/list` metadata.
+Checked-in runtime files must remain production-only. Develop identities and endpoints may appear in packaging code, CI, tests, and generated artifacts. The server advertises minimum plugin version `0.3.0` through `tools/list` metadata.
 
 ## Host and skill responsibilities
 
