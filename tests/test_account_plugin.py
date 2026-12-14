@@ -496,8 +496,8 @@ class AccountPluginTests(unittest.TestCase):
         for text in WORK_GROUP_QUOTA_ERRORS:
             self.assertIn(text, contract)
             self.assertIn(text, guide)
-        self.assertIn("minimum plugin version `0.3.2`", guide)
-        self.assertIn("minimum plugin version is 0.3.2", acceptance)
+        self.assertIn("minimum plugin version `0.3.0`", guide)
+        self.assertIn("minimum plugin version is 0.3.0", acceptance)
         for content in (contract, acceptance, guide):
             self.assertNotIn("forbidden_origin", content)
             self.assertNotIn("Browser clients are unsupported", content)
