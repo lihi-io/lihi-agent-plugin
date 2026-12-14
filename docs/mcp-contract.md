@@ -6,7 +6,7 @@ This document defines the 0.3.2 agent-side contract for the production Streamabl
 https://app.lihi.io/mcp/v1/tools
 ```
 
-Codex and Claude Code own transport and OAuth. Each plugin registers one MCP server and exposes the same six tools through four skills. `tools/list` advertises `_meta["lihi/plugin"].minVersion` as `0.3.0`.
+Codex and Claude Code own transport and OAuth. Each plugin registers one MCP server. The server exposes eight tools: `domain_options`, `site_create`, `account_status`, `group_options`, `account_switch_group`, `account_switch_domain`, `get_playbook`, and `batch_create_links`. The four skills use the first six; `get_playbook` and `batch_create_links` (lihi marketing strategist) are not wrapped by a plugin skill and are reached directly through the shared MCP server. `tools/list` advertises `_meta["lihi/plugin"].minVersion` as `0.3.0`.
 
 Requests containing an `Origin` header are not rejected solely for that header. This contract does not claim complete browser or CORS support.
 
