@@ -1,6 +1,5 @@
 {
   "name": "lihi",
-  "displayName": "lihi",
   "version": "0.3.2",
   "description": "Connect Claude Code to lihi through one OAuth MCP registration for account status, group and domain switching, and automatic URL shortening.",
   "author": {

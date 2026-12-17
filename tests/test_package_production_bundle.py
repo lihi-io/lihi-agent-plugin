@@ -154,6 +154,8 @@ class ProductionPackagerTests(unittest.TestCase):
         )
         self.assertEqual(codex_manifest["name"], "lihi")
         self.assertEqual(claude_manifest["name"], "lihi")
+        self.assertNotIn("displayName", claude_manifest)
+        self.assertNotIn("displayName", claude_marketplace["plugins"][0])
         self.assertEqual(
             self.packager.semantic_version_core(
                 codex_manifest["version"], Path("codex.json")

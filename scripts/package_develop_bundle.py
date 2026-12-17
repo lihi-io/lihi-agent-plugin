@@ -290,6 +290,15 @@ def marketplace_source_path(plugin: dict, codex: bool) -> object:
     return source
 
 
+def validate_display_name(entry: dict, path: Path, *, codex: bool, expected: str) -> None:
+    if codex:
+        interface = entry.get("interface")
+        if not isinstance(interface, dict) or interface.get("displayName") != expected:
+            raise PackagingError("Invalid Codex display name: {0}".format(path))
+    elif "displayName" in entry:
+        raise PackagingError("Claude Code does not support displayName: {0}".format(path))
+
+
 def validate_source_bundle(repo_root: Path) -> None:
     for relative_path in SOURCE_RUNTIME_ENDPOINT_FILES:
         path = repo_root / relative_path
@@ -334,31 +343,20 @@ def validate_source_bundle(repo_root: Path) -> None:
                     path
                 )
             )
-        marketplace_interface = marketplace.get("interface")
-        if index == 0 and isinstance(marketplace_interface, dict):
-            marketplace_display_name = marketplace_interface.get("displayName")
-        else:
-            marketplace_display_name = plugin.get("displayName")
-        if marketplace_display_name != PRODUCTION_DISPLAY_NAME:
-            raise PackagingError(
-                "Source marketplace has the wrong display name: {0}".format(
-                    path
-                )
-            )
+        validate_display_name(
+            marketplace if index == 0 else plugin,
+            path,
+            codex=index == 0,
+            expected=PRODUCTION_DISPLAY_NAME,
+        )
 
     for index, relative_path in enumerate(PLUGIN_MANIFESTS):
         path = repo_root / relative_path
         manifest = read_json(path)
-        interface = manifest.get("interface")
-        display_name = (
-            interface.get("displayName")
-            if index == 0 and isinstance(interface, dict)
-            else manifest.get("displayName")
+        validate_display_name(
+            manifest, path, codex=index == 0, expected=PRODUCTION_DISPLAY_NAME
         )
-        if (
-            manifest.get("name") != PRODUCTION_PLUGIN_NAME
-            or display_name != PRODUCTION_DISPLAY_NAME
-        ):
+        if manifest.get("name") != PRODUCTION_PLUGIN_NAME:
             raise PackagingError(
                 "Source plugin identity must remain production-only: "
                 "{0}".format(path)
@@ -681,7 +679,6 @@ def update_develop_marketplaces(staging_root: Path) -> None:
             source["path"] = expected_sources[index]
         else:
             marketplace["description"] = "lihi develop agent integrations"
-            plugin["displayName"] = DEVELOP_DISPLAY_NAME
             plugin["source"] = expected_sources[index]
             plugin["description"] = (
                 "Develop build connecting to lihi through one OAuth MCP "
@@ -720,7 +717,6 @@ def update_develop_plugin_manifests(
     claude_path = staging_root / DEVELOP_PLUGIN_MANIFESTS[1]
     claude_manifest = read_json(claude_path)
     claude_manifest["name"] = DEVELOP_PLUGIN_NAME
-    claude_manifest["displayName"] = DEVELOP_DISPLAY_NAME
     claude_manifest["version"] = version
     claude_manifest["description"] = (
         "Develop build connecting Claude Code to lihi through one OAuth MCP "
@@ -966,17 +962,12 @@ def validate_staged_package(staging_root: Path, version: str) -> None:
             raise PackagingError(
                 "Packaged marketplace has the wrong source: {0}".format(path)
             )
-        marketplace_interface = marketplace.get("interface")
-        if index == 0 and isinstance(marketplace_interface, dict):
-            marketplace_display_name = marketplace_interface.get("displayName")
-        else:
-            marketplace_display_name = plugin.get("displayName")
-        if marketplace_display_name != DEVELOP_DISPLAY_NAME:
-            raise PackagingError(
-                "Packaged marketplace has the wrong display name: {0}".format(
-                    path
-                )
-            )
+        validate_display_name(
+            marketplace if index == 0 else plugin,
+            path,
+            codex=index == 0,
+            expected=DEVELOP_DISPLAY_NAME,
+        )
 
     expected_manifest_versions = (
         codex_develop_version(version),
@@ -985,16 +976,12 @@ def validate_staged_package(staging_root: Path, version: str) -> None:
     for index, relative_path in enumerate(DEVELOP_PLUGIN_MANIFESTS):
         path = staging_root / relative_path
         manifest = read_json(path)
-        interface = manifest.get("interface")
-        display_name = (
-            interface.get("displayName")
-            if index == 0 and isinstance(interface, dict)
-            else manifest.get("displayName")
+        validate_display_name(
+            manifest, path, codex=index == 0, expected=DEVELOP_DISPLAY_NAME
         )
         if (
             manifest.get("name") != DEVELOP_PLUGIN_NAME
             or manifest.get("version") != expected_manifest_versions[index]
-            or display_name != DEVELOP_DISPLAY_NAME
         ):
             raise PackagingError(
                 "Packaged plugin has the wrong identity or version: "

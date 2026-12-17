@@ -7,7 +7,6 @@
   "plugins": [
     {
       "name": "lihi",
-      "displayName": "lihi",
       "source": "./plugins/claude/lihi",
       "description": "Connect to lihi through one OAuth MCP registration for account status, group and domain switching, and automatic URL shortening."
     }
