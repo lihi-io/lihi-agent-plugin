@@ -140,6 +140,15 @@ def validate_mcp(path: Path) -> None:
         raise PackagingError("Production MCP endpoint is invalid in {0}".format(path))
 
 
+def validate_display_name(entry: dict, path: Path, *, codex: bool, expected: str) -> None:
+    if codex:
+        interface = entry.get("interface")
+        if not isinstance(interface, dict) or interface.get("displayName") != expected:
+            raise PackagingError("Invalid Codex display name: {0}".format(path))
+    elif "displayName" in entry:
+        raise PackagingError("Claude Code does not support displayName: {0}".format(path))
+
+
 def validate_source_bundle(repo_root: Path) -> str:
     version = release_version(repo_root)
     expected_sources = (
@@ -154,25 +163,20 @@ def validate_source_bundle(repo_root: Path) -> str:
         plugin = marketplace_plugin(marketplace, path)
         if marketplace_source_path(plugin, codex=index == 0) != expected_sources[index]:
             raise PackagingError("Marketplace source is invalid: {0}".format(path))
-        interface = marketplace.get("interface")
-        display_name = (
-            interface.get("displayName")
-            if index == 0 and isinstance(interface, dict)
-            else plugin.get("displayName")
+        validate_display_name(
+            marketplace if index == 0 else plugin,
+            path,
+            codex=index == 0,
+            expected=DISPLAY_NAME,
         )
-        if display_name != DISPLAY_NAME:
-            raise PackagingError("Marketplace display name is invalid: {0}".format(path))
 
     for index, relative_path in enumerate(PLUGIN_MANIFESTS):
         path = repo_root / relative_path
         manifest = read_json(path)
-        interface = manifest.get("interface")
-        display_name = (
-            interface.get("displayName")
-            if index == 0 and isinstance(interface, dict)
-            else manifest.get("displayName")
+        validate_display_name(
+            manifest, path, codex=index == 0, expected=DISPLAY_NAME
         )
-        if manifest.get("name") != PLUGIN_NAME or display_name != DISPLAY_NAME:
+        if manifest.get("name") != PLUGIN_NAME:
             raise PackagingError("Plugin manifest must be production lihi: {0}".format(path))
 
     for plugin_root in PLUGIN_ROOTS:

@@ -160,6 +160,8 @@ class DevelopPackagerTests(unittest.TestCase):
         self.assertEqual(codex_manifest["name"], "lihi-dev")
         self.assertEqual(codex_manifest["version"], self.codex_version)
         self.assertEqual(claude_manifest["name"], "lihi-dev")
+        self.assertNotIn("displayName", claude_manifest)
+        self.assertNotIn("displayName", claude_marketplace["plugins"][0])
         self.assertEqual(claude_manifest["version"], self.version)
         for manifest in (codex_manifest, claude_manifest):
             self.assertIn("automatic URL shortening", manifest["description"])
